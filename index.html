@@ -295,6 +295,8 @@ select,.answer{border:1px solid var(--line);border-radius:10px;padding:11px;back
 @media(min-width:720px){.home{padding:35px 38px}.folder-list{grid-template-columns:minmax(0,1fr);gap:16px}.subhead{padding:25px 30px 14px}.list-wrap{padding:0 25px 35px}.editor{padding:24px 36px}.module{max-width:760px;margin:auto;padding-top:28px}}
 @media(max-width:420px){.folder-list{gap:10px}.folder{min-height:96px;padding:14px}.folder .folder-icon{font-size:24px}.topbar{padding:0 15px}.editor{padding:12px 18px}}
 
+#backBtn{flex:0 0 68px;min-width:68px;text-align:left;white-space:nowrap}
+#themeToggleBtn{flex:0 0 32px}
 #memoFormatBtn{display:none;position:relative;z-index:12;margin-right:2px;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:-.45px;line-height:1;min-width:30px;height:34px;align-items:center;justify-content:center}
 #memoFormatBtn.visible{display:inline-flex}
 .memo-format-pop{
@@ -306,13 +308,13 @@ select,.answer{border:1px solid var(--line);border-radius:10px;padding:11px;back
 .memo-format-pop.open{display:grid}
 .memo-format-pop button{
  width:42px;height:40px;border:0;border-radius:8px;background:var(--surface);
- color:var(--ink);font-size:18px;display:flex;align-items:center;justify-content:center;
+ color:var(--ink);font-size:18px;display:flex;touch-action:manipulation;-webkit-tap-highlight-color:transparent;align-items:center;justify-content:center;
 }
 .memo-format-pop button:active{background:var(--pressed)}
-.memo-format-pop button.format-letter{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1;font-weight:600}
+.memo-format-pop button.format-letter{font-family:Georgia,"Times New Roman",serif;font-size:15px;line-height:1;font-weight:600}
 .memo-format-pop button.format-italic{font-style:italic;font-weight:600}
-.memo-format-pop .memo-list-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.memo-format-pop .memo-number-icon{width:20px;height:20px;stroke-width:1.55}
+.memo-format-pop .memo-list-icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.memo-format-pop .memo-number-icon{width:24px;height:24px;stroke-width:1.65}
 #memoBody.body-input{
  display:block;overflow-y:auto;white-space:normal;overflow-wrap:anywhere;
  -webkit-user-select:text;user-select:text;
@@ -369,8 +371,8 @@ html[data-theme="dark"] .memo-check-item input{background:var(--surface)}
 <div class="app">
 <header class="topbar">
   <div class="topbar-left" style="display:flex;align-items:center;gap:10px">
-   <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="切换深色模式" title="切换深色模式" style="font-size:19px;display:flex;align-items:center;justify-content:center;width:32px;height:36px;padding:0"><svg id="themeToggleIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg></button>
    <button class="text-btn" id="backBtn"></button>
+   <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="切换深色模式" title="切换深色模式" style="font-size:19px;display:flex;align-items:center;justify-content:center;width:32px;height:36px;padding:0"><svg id="themeToggleIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l-1.42-1.42M17.65 6.35l1.42-1.42"/></svg></button>
   </div>
   <div class="actions">
   <div id="memoFormatWrap" style="position:relative">
@@ -1074,6 +1076,8 @@ function deleteMemo(){
   updateHome();
   renderList();
   show("listScreen");
+  $("memoFormatBtn").classList.remove("visible");
+  $("memoFormatPop").classList.remove("open");
   $("backBtn").textContent="主页";
 }
 
@@ -1088,20 +1092,91 @@ $("memoTitle").addEventListener("input",scheduleMemoSave);
 $("memoBody").addEventListener("input",scheduleMemoSave);
 $("memoBody").addEventListener("change",scheduleMemoSave);
 
+let memoToolbarRange=null;
+function rememberMemoToolbarSelection(){
+  const body=$("memoBody");
+  const selection=window.getSelection();
+  if(!selection||!selection.rangeCount)return;
+  const range=selection.getRangeAt(0);
+  if(body&&body.contains(range.commonAncestorContainer))memoToolbarRange=range.cloneRange();
+}
+function restoreMemoToolbarSelection(){
+  const body=$("memoBody");
+  if(!body||!memoToolbarRange)return false;
+  if(!body.contains(memoToolbarRange.commonAncestorContainer)){memoToolbarRange=null;return false;}
+  body.focus({preventScroll:true});
+  const selection=window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(memoToolbarRange);
+  return true;
+}
+$("memoFormatBtn").addEventListener("pointerdown",rememberMemoToolbarSelection);
 $("memoFormatBtn").addEventListener("click",e=>{
   e.stopPropagation();
   $("memoFormatPop").classList.toggle("open");
+});
+$("memoFormatPop").addEventListener("pointerdown",e=>{
+  if(e.target.closest("button[data-format]"))rememberMemoToolbarSelection();
 });
 $("memoFormatPop").addEventListener("mousedown",e=>e.preventDefault());
 function getMemoLineContext(){
   const body=$("memoBody");
   const selection=window.getSelection();
   if(!selection||!selection.rangeCount)return null;
-  const range=selection.getRangeAt(0);
+  let range=selection.getRangeAt(0);
   if(!body.contains(range.commonAncestorContainer))return null;
+  let preservedRange=range.cloneRange();
   let block=range.startContainer.nodeType===Node.ELEMENT_NODE?range.startContainer:range.startContainer.parentElement;
   while(block&&block!==body&&!/^(P|DIV|LI|H[1-6]|BLOCKQUOTE)$/.test(block.tagName))block=block.parentElement;
+  // On mobile, a newly typed one-line note is often a bare text node directly
+  // inside the contenteditable body (not a P/DIV). Promote only that current
+  // direct child to a paragraph so list formatting has a real line container.
+  if(!block||block===body){
+    const bodyChildren=Array.from(body.childNodes);
+    const hasBlockChild=bodyChildren.some(node=>node.nodeType===Node.ELEMENT_NODE&&/^(P|DIV|LI|H[1-6]|BLOCKQUOTE|UL|OL)$/.test(node.tagName));
+    if(!hasBlockChild){
+      // Inline siblings in the editable root are one visual line. Group them
+      // together, otherwise a caret at the end of formatted text would list
+      // only the final text node and leave the earlier bold/italic part behind.
+      const paragraph=document.createElement("p");
+      body.insertBefore(paragraph,bodyChildren[0]||null);
+      bodyChildren.forEach(node=>paragraph.appendChild(node));
+      if(range.startContainer===body&&range.endContainer===body){
+        const movedRange=document.createRange();
+        movedRange.setStart(paragraph,Math.min(range.startOffset,paragraph.childNodes.length));
+        movedRange.setEnd(paragraph,Math.min(range.endOffset,paragraph.childNodes.length));
+        preservedRange=movedRange;
+      }
+      block=paragraph;
+    }else{
+      let direct=range.startContainer;
+      if(direct===body){
+        const index=range.startOffset;
+        direct=body.childNodes[index]||body.childNodes[index-1]||null;
+      }else{
+        while(direct&&direct.parentNode!==body)direct=direct.parentNode;
+      }
+      if(!direct){
+        const paragraph=document.createElement("p");
+        paragraph.appendChild(document.createElement("br"));
+        body.appendChild(paragraph);
+        range.selectNodeContents(paragraph);range.collapse(true);
+        preservedRange=range.cloneRange();
+        direct=paragraph;
+      }else if(direct.nodeType===Node.TEXT_NODE||direct.nodeType===Node.ELEMENT_NODE){
+        const paragraph=document.createElement("p");
+        direct.parentNode.insertBefore(paragraph,direct);
+        paragraph.appendChild(direct);
+        block=paragraph;
+      }
+      if(!block&&direct&&direct.nodeType===Node.ELEMENT_NODE&&/^(P|DIV|LI|H[1-6]|BLOCKQUOTE)$/.test(direct.tagName))block=direct;
+    }
+  }
   if(!block||block===body)return null;
+  // Moving a bare text node into its paragraph can collapse Safari's live
+  // selection; explicitly restore the cloned range before measuring the caret.
+  selection.removeAllRanges();selection.addRange(preservedRange);
+  range=preservedRange;
   const offsetRange=document.createRange();
   offsetRange.selectNodeContents(block);
   try{offsetRange.setEnd(range.startContainer,range.startOffset)}catch(e){}
@@ -1184,7 +1259,12 @@ function toggleMemoLineList(type){
       }else contentNodes.push(node);
     });
   }else{
-    Array.from(block.childNodes).forEach(node=>contentNodes.push(node));
+    const collectLineNodes=node=>{
+      if(node.nodeType===Node.ELEMENT_NODE&&/^(P|DIV)$/.test(node.tagName)){
+        Array.from(node.childNodes).forEach(collectLineNodes);
+      }else contentNodes.push(node);
+    };
+    Array.from(block.childNodes).forEach(collectLineNodes);
   }
   const togglingOff=oldType===type;
   if(togglingOff){
@@ -1203,13 +1283,21 @@ function toggleMemoLineList(type){
 $("memoFormatPop").addEventListener("click",e=>{
   const btn=e.target.closest("button[data-format]");if(!btn)return;
   const action=btn.dataset.format;
+  // Restore the saved caret/selection after the toolbar button has taken focus.
+  if(!restoreMemoToolbarSelection())return;
   if(["insertUnorderedList","insertOrderedList","dashList","checklist"].includes(action)){
     toggleMemoLineList(action);
   }else{
-    $("memoBody").focus();
-    const context=getMemoLineContext();
-    if(context)document.execCommand(action,false,null);
+    // Inline formatting works directly on the restored Selection. Do not call
+    // getMemoLineContext here: that helper may normalize a bare text line and
+    // is only needed by list conversion.
+    const body=$("memoBody");
+    const selection=window.getSelection();
+    if(selection&&selection.rangeCount&&body.contains(selection.getRangeAt(0).commonAncestorContainer)){
+      document.execCommand(action,false,null);
+    }
   }
+  rememberMemoToolbarSelection();
   $("memoBody").dispatchEvent(new Event("input",{bubbles:true}));
 });
 document.addEventListener("click",e=>{
@@ -1285,6 +1373,8 @@ $("backBtn").addEventListener("click",()=>{
     saveMemo();
     renderList();
     show("listScreen");
+    $("memoFormatBtn").classList.remove("visible");
+    $("memoFormatPop").classList.remove("open");
     $("backBtn").textContent="主页";
     $("newBtn").style.display="inline";
     $("newBtn").style.visibility="visible";
