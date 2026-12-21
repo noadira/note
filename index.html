@@ -313,17 +313,24 @@ body.memo-editor-format-active #themeToggleBtn{display:none!important}
  color:var(--ink);font-size:18px;display:flex;touch-action:manipulation;-webkit-tap-highlight-color:transparent;align-items:center;justify-content:center;
 }
 .memo-format-pop button:active{background:var(--pressed)}
-.memo-format-pop button.format-letter{font-family:Georgia,"Times New Roman",serif;font-size:15px;line-height:1;font-weight:600}
+.memo-format-pop button.format-letter{font-family:Georgia,"Times New Roman",serif;font-size:12px;line-height:1;font-weight:600}
 .memo-format-pop button.format-italic{font-style:italic;font-weight:600}
 .memo-format-pop button.format-letter b,.memo-format-pop button.format-letter i,.memo-format-pop button.format-letter u,.memo-format-pop button.format-letter s{font-size:inherit;line-height:1}
-.memo-format-pop .memo-list-icon{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.memo-format-pop .memo-list-icon{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .memo-format-pop .memo-number-icon{width:26px;height:26px;stroke-width:1.8}
 #memoBody.body-input{
  display:block;overflow-y:auto;white-space:normal;overflow-wrap:anywhere;
  -webkit-user-select:text;user-select:text;
 }
 #memoBody:empty:before{content:attr(data-placeholder);color:#d1d1d6;pointer-events:none}
-#memoBody ul,#memoBody ol{padding-left:27px;margin:4px 0}
+/* Normalize editable block spacing: browser-default <p> margins were
+   making formatted/unformatted paragraphs appear to have different line gaps. */
+#memoBody p,#memoBody div,#memoBody li{
+  margin-block-start:0;
+  margin-block-end:0;
+  line-height:inherit;
+}
+#memoBody ul,#memoBody ol{padding-left:27px;margin:0}
 #memoBody li{padding-left:2px}
 #memoBody .memo-bullet-list{list-style:disc}
 #memoBody .memo-bullet-list li::marker,#memoBody .memo-number-list li::marker{color:#77777F}
