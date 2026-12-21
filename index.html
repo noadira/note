@@ -301,10 +301,11 @@ body.memo-editor-format-active #themeToggleBtn{display:none!important}
 #memoFormatBtn{display:none;position:relative;z-index:12;margin-right:2px;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:-.45px;line-height:1;min-width:30px;height:34px;align-items:center;justify-content:center}
 #memoFormatBtn.visible{display:inline-flex}
 .memo-format-pop{
- position:absolute;right:0;top:calc(100% + 9px);z-index:30;
+ position:fixed;right:12px;top:var(--memo-format-pop-top,66px);z-index:10000;
  display:none;grid-template-columns:repeat(4,42px);gap:5px;
  padding:9px;background:var(--surface-alt);border:1px solid #e5e5ea;
  border-radius:13px;box-shadow:0 5px 22px #0002;
+ max-width:calc(100vw - 24px);touch-action:manipulation;
 }
 .memo-format-pop.open{display:grid}
 .memo-format-pop button{
@@ -1102,6 +1103,18 @@ function rememberMemoToolbarSelection(){
   const range=selection.getRangeAt(0);
   if(body&&body.contains(range.commonAncestorContainer))memoToolbarRange=range.cloneRange();
 }
+function positionMemoFormatPop(){
+  const btn=$("memoFormatBtn"), pop=$("memoFormatPop"), bar=document.querySelector(".topbar");
+  if(!btn||!pop||!pop.classList.contains("open"))return;
+  const barRect=bar?bar.getBoundingClientRect():{bottom:58};
+  const btnRect=btn.getBoundingClientRect();
+  const vv=window.visualViewport;
+  const visualTop=vv?vv.offsetTop:0;
+  const top=Math.max(barRect.bottom+6,visualTop+6);
+  const right=Math.max(8,window.innerWidth-btnRect.right);
+  pop.style.setProperty("--memo-format-pop-top",top+"px");
+  pop.style.right=right+"px";
+}
 function restoreMemoToolbarSelection(){
   const body=$("memoBody");
   if(!body||!memoToolbarRange)return false;
@@ -1112,15 +1125,32 @@ function restoreMemoToolbarSelection(){
   selection.addRange(memoToolbarRange);
   return true;
 }
-$("memoFormatBtn").addEventListener("pointerdown",rememberMemoToolbarSelection);
+$("memoFormatBtn").addEventListener("pointerdown",e=>{
+  rememberMemoToolbarSelection();
+  // Keep the editor focused on touch devices; do not let the toolbar steal focus.
+  e.preventDefault();
+});
 $("memoFormatBtn").addEventListener("click",e=>{
   e.stopPropagation();
-  $("memoFormatPop").classList.toggle("open");
+  const pop=$("memoFormatPop");
+  pop.classList.toggle("open");
+  if(pop.classList.contains("open"))requestAnimationFrame(positionMemoFormatPop);
 });
 $("memoFormatPop").addEventListener("pointerdown",e=>{
-  if(e.target.closest("button[data-format]"))rememberMemoToolbarSelection();
+  const button=e.target.closest("button[data-format]");
+  if(button){
+    rememberMemoToolbarSelection();
+    // Prevent focus transfer/scroll jump while retaining the native click action.
+    e.preventDefault();
+  }
 });
 $("memoFormatPop").addEventListener("mousedown",e=>e.preventDefault());
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize",positionMemoFormatPop);
+  window.visualViewport.addEventListener("scroll",positionMemoFormatPop);
+}
+window.addEventListener("resize",positionMemoFormatPop);
+window.addEventListener("scroll",positionMemoFormatPop,true);
 function getMemoLineContext(){
   const body=$("memoBody");
   const selection=window.getSelection();
