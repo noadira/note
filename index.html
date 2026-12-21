@@ -297,6 +297,7 @@ select,.answer{border:1px solid var(--line);border-radius:10px;padding:11px;back
 
 #backBtn{flex:0 0 48px;min-width:48px;text-align:left;white-space:nowrap}
 #themeToggleBtn{flex:0 0 28px;width:28px;height:36px;margin-left:0}
+body.memo-editor-format-active #themeToggleBtn{display:none!important}
 #memoFormatBtn{display:none;position:relative;z-index:12;margin-right:2px;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:-.45px;line-height:1;min-width:30px;height:34px;align-items:center;justify-content:center}
 #memoFormatBtn.visible{display:inline-flex}
 .memo-format-pop{
@@ -311,11 +312,11 @@ select,.answer{border:1px solid var(--line);border-radius:10px;padding:11px;back
  color:var(--ink);font-size:18px;display:flex;touch-action:manipulation;-webkit-tap-highlight-color:transparent;align-items:center;justify-content:center;
 }
 .memo-format-pop button:active{background:var(--pressed)}
-.memo-format-pop button.format-letter{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1;font-weight:600}
+.memo-format-pop button.format-letter{font-family:Georgia,"Times New Roman",serif;font-size:15px;line-height:1;font-weight:600}
 .memo-format-pop button.format-italic{font-style:italic;font-weight:600}
 .memo-format-pop button.format-letter b,.memo-format-pop button.format-letter i,.memo-format-pop button.format-letter u,.memo-format-pop button.format-letter s{font-size:inherit;line-height:1}
-.memo-format-pop .memo-list-icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.memo-format-pop .memo-number-icon{width:22px;height:22px;stroke-width:1.65}
+.memo-format-pop .memo-list-icon{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.memo-format-pop .memo-number-icon{width:26px;height:26px;stroke-width:1.8}
 #memoBody.body-input{
  display:block;overflow-y:auto;white-space:normal;overflow-wrap:anywhere;
  -webkit-user-select:text;user-select:text;
@@ -717,7 +718,7 @@ memos.forEach(n=>{
 persist("zhuyinMemoFolders",memoFolders);
 persist("zhuyinMemos",memos);
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");if(typeof uiLanguage!=="undefined")applyUILanguage()}
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");document.body.classList.toggle("memo-editor-format-active",id==="memoEditorScreen"&&$("memoFormatBtn").classList.contains("visible"));if(typeof uiLanguage!=="undefined")applyUILanguage()}
 function dateLabel(t){return new Date(t||Date.now()).toLocaleDateString("zh-CN",{month:"numeric",day:"numeric"})}
 function preview(s){return (s||"").replace(/\s+/g," ").slice(0,90)||"没有更多文字"}
 function closeMemoSheet(){
