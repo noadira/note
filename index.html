@@ -295,8 +295,8 @@ select,.answer{border:1px solid var(--line);border-radius:10px;padding:11px;back
 @media(min-width:720px){.home{padding:35px 38px}.folder-list{grid-template-columns:minmax(0,1fr);gap:16px}.subhead{padding:25px 30px 14px}.list-wrap{padding:0 25px 35px}.editor{padding:24px 36px}.module{max-width:760px;margin:auto;padding-top:28px}}
 @media(max-width:420px){.folder-list{gap:10px}.folder{min-height:96px;padding:14px}.folder .folder-icon{font-size:24px}.topbar{padding:0 15px}.editor{padding:12px 18px}}
 
-#backBtn{flex:0 0 68px;min-width:68px;text-align:left;white-space:nowrap}
-#themeToggleBtn{flex:0 0 32px}
+#backBtn{flex:0 0 48px;min-width:48px;text-align:left;white-space:nowrap}
+#themeToggleBtn{flex:0 0 28px;width:28px;height:36px;margin-left:0}
 #memoFormatBtn{display:none;position:relative;z-index:12;margin-right:2px;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:-.45px;line-height:1;min-width:30px;height:34px;align-items:center;justify-content:center}
 #memoFormatBtn.visible{display:inline-flex}
 .memo-format-pop{
@@ -311,10 +311,11 @@ select,.answer{border:1px solid var(--line);border-radius:10px;padding:11px;back
  color:var(--ink);font-size:18px;display:flex;touch-action:manipulation;-webkit-tap-highlight-color:transparent;align-items:center;justify-content:center;
 }
 .memo-format-pop button:active{background:var(--pressed)}
-.memo-format-pop button.format-letter{font-family:Georgia,"Times New Roman",serif;font-size:15px;line-height:1;font-weight:600}
+.memo-format-pop button.format-letter{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1;font-weight:600}
 .memo-format-pop button.format-italic{font-style:italic;font-weight:600}
-.memo-format-pop .memo-list-icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.memo-format-pop .memo-number-icon{width:24px;height:24px;stroke-width:1.65}
+.memo-format-pop button.format-letter b,.memo-format-pop button.format-letter i,.memo-format-pop button.format-letter u,.memo-format-pop button.format-letter s{font-size:inherit;line-height:1}
+.memo-format-pop .memo-list-icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.memo-format-pop .memo-number-icon{width:22px;height:22px;stroke-width:1.65}
 #memoBody.body-input{
  display:block;overflow-y:auto;white-space:normal;overflow-wrap:anywhere;
  -webkit-user-select:text;user-select:text;
@@ -370,7 +371,7 @@ html[data-theme="dark"] .memo-check-item input{background:var(--surface)}
 <body>
 <div class="app">
 <header class="topbar">
-  <div class="topbar-left" style="display:flex;align-items:center;gap:10px">
+  <div class="topbar-left" style="display:flex;align-items:center;gap:4px">
    <button class="text-btn" id="backBtn"></button>
    <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="切换深色模式" title="切换深色模式" style="font-size:19px;display:flex;align-items:center;justify-content:center;width:32px;height:36px;padding:0"><svg id="themeToggleIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l-1.42-1.42M17.65 6.35l1.42-1.42"/></svg></button>
   </div>
